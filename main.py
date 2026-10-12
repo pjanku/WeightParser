@@ -101,6 +101,26 @@ def extract_supplier_code(text: str) -> str:
     raise ValueError("Kód dodavatele nebyl nalezen.")
 
 
+def extract_supplier_name(text: str, supplier_code: str) -> str:
+    """
+    Najde první slovo z názvu dodavatele.
+
+    Název je na řádku ve tvaru "<název> - <kód dodavatele>", např.:
+        WASTE FUELS CZECH s.r.o. - E201 -> WASTE
+    """
+
+    match = re.search(
+        rf"^\s*(\S+)[^\n]*?\s-\s*{re.escape(supplier_code)}\s*$",
+        text,
+        re.MULTILINE | re.IGNORECASE,
+    )
+
+    if match:
+        return match.group(1)
+
+    raise ValueError("Název dodavatele nebyl nalezen.")
+
+
 def extract_date(text: str) -> date:
     """
     Najde datum (případný čas za ním ignoruje).
@@ -156,10 +176,12 @@ def process_pdf(pdf_path: Path) -> dict:
     """Zpracuje jednu váženku."""
 
     text = extract_pdf_text(pdf_path)
+    supplier_code = extract_supplier_code(text)
 
     return {
         "number": extract_ticket_number(text),
-        "supplier_code": extract_supplier_code(text),
+        "supplier_code": supplier_code,
+        "supplier_name": extract_supplier_name(text, supplier_code),
         "date": extract_date(text),
         "netto": extract_netto(text),
     }
@@ -178,6 +200,7 @@ def create_excel(data: list[dict], output_path: Path):
         "Kód dodavatele",
         "Datum",
         "Netto [t]",
+        "Dodavatel",
     ]
 
     sheet.append(headers)
@@ -194,6 +217,7 @@ def create_excel(data: list[dict], output_path: Path):
                 item["supplier_code"],
                 item["date"],
                 item["netto"],
+                item["supplier_name"],
             ]
         )
 
@@ -270,7 +294,8 @@ def main():
                 f"{item['number']} | "
                 f"{item['supplier_code']} | "
                 f"{item['date']:%d.%m.%Y} | "
-                f"{item['netto']:.3f} t"
+                f"{item['netto']:.3f} t | "
+                f"{item['supplier_name']}"
             )
 
         except Exception as e:

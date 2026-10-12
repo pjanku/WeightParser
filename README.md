@@ -12,12 +12,13 @@ Z každého PDF ve vybrané složce vytáhne klíčové údaje a uloží je do j
    - **Kód dodavatele** – kód ve formátu písmeno + číslice, např. `E201`
    - **Datum** – bez času, např. `02.10.2026 14:07` → `02.10.2026`
    - **Netto** – hodnotu `Netto [kg]` převede na tuny (např. `27480` → `27.480`)
+   - **Dodavatel** – první slovo názvu dodavatele z řádku `<název> - <kód>`, např. `WASTE`
 4. Výsledky seřadí podle čísla váženky a uloží do souboru `vazenky.xlsx`
    ve stejné složce, kde jsou PDF.
 5. V konzoli vypíše souhrn: počet zpracovaných souborů a seznam souborů, které se
    nepodařilo zpracovat, včetně důvodu.
 
-Výstupní Excel má sloupce: `Číslo`, `Kód dodavatele`, `Datum`, `Netto [t]`.
+Výstupní Excel má sloupce: `Číslo`, `Kód dodavatele`, `Datum`, `Netto [t]`, `Dodavatel`.
 
 > PDF musí obsahovat textovou vrstvu. Naskenované obrázky bez OCR zpracovat nejdou.
 
