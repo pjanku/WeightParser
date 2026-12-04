@@ -90,7 +90,7 @@ def extract_supplier_code(text: str) -> str:
     """
 
     match = re.search(
-        r"K[oó]d\s+dodavatele[\s\S]{0,100}?\b([A-Z]\d{2,6})\b",
+        r"K[oó]d\s+dodavatele[\s\S]{0,100}?\b([A-Z]\d{1,6})\b",
         text,
         re.IGNORECASE,
     )
